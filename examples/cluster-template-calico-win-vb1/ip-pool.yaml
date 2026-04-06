@@ -1,0 +1,10 @@
+apiVersion: ipam.cluster.x-k8s.io/v1alpha2
+kind: InClusterIPPool
+metadata:
+  name: clusterclass-ipv4
+  namespace: default
+spec:
+  addresses:
+  - 192.168.1.55-192.168.1.95
+  gateway: 192.168.1.1
+  prefix: 24

@@ -1,0 +1,105 @@
+apiVersion: cluster.x-k8s.io/v1beta2
+kind: Cluster
+metadata:
+  name: calico-win-test
+  namespace: default
+  labels:
+    capmox.cluster.x-k8s.io/cni: calico
+    # Enable the Windows-specific Calico bootstrap endpoint ConfigMap for this cluster.
+    capmox.cluster.x-k8s.io/windows-calico-endpoint: enabled
+spec:
+  clusterNetwork:
+    pods:
+      cidrBlocks:
+      - 172.16.0.0/16
+    services:
+      cidrBlocks:
+      - 10.96.0.0/12
+    serviceDomain: cluster.local
+  topology:
+    classRef:
+      name: proxmox-clusterclass-calico-v0.2.1
+    version: v1.34.2
+    controlPlane:
+      replicas: 1
+    workers:
+      machineDeployments:
+      - class: proxmox-worker
+        name: worker
+        replicas: 1
+      - class: proxmox-worker-win
+        name: windows-worker
+        replicas: 1
+    variables:
+    - name: controlPlaneEndpoint
+      value:
+        host: 192.168.1.54
+        port: 6443
+    - name: dnsServers
+      value:
+      - 192.168.1.1
+      - 1.1.1.1
+    - name: ipv4Config
+      value:
+        addresses:
+        - 192.168.1.55-192.168.1.95
+        gateway: 192.168.1.1
+        prefix: 24
+    - name: cloneSpec
+      value:
+        sshAuthorizedKeys:
+        - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQCr5QvHxi6Y49WBegjZg9rs1o4Pscmxju0cuIXvWi6XrRk3cY7Ot28xt+ZKIgveUd+QviC85wgjbTMo7DgKPWu9tLhZxwYFvUebyIIAT2JKzSu4OOyP+waQ+nCTMrlhnjuu2+vSjDreWUEntzgpuotCbnInwf+8ULCHaFh/ve7DJw0/7pnpeInL4gvybvMbBWQALw+8HFzSpDmVBbV8oktfwyeuDJiSwfjJFZQtdpmD4K52/yTv65tCjE09+90d4LuaaaIyL+WYSprL73UVGbhsiltsK0UCb++rD1X+2P/L7ncewPpoPVxTYgrMeQk1mzAxIm0+OCCIoMoXmhzh2MumvIoi2IWCxGuRlTmWkmPiV89dpfk4knzpaRG9JucgwgncHoeB0L27BX/U6G5r6wyoOn59IC7os7wNOUeEtIWJNPOOly1cVBlGEIebVYc0+AVkBcy2QrsZCSPViTJdijvTLe+IxogdMQiIHFBqIowqrsEj5VKd0zIfnl4t2mqFf4DAgQll9qpksdp+FLT3N77PYhNzxW3Yh15Dkw1AckmbuPyGurnWSj1KS2lSBWaFtse1A/vfvfm9QUX/xtgHnA5pzGRVg4LQYpc7iXB7zWHEleDtBgbTYDt4WFE3cmvg3jjX2IkhAMoecplmfgvMrms6yKSNsuKreqZECDsZSD0+5w==
+        # Template 101 is expected to expose its primary NIC as ens18.
+        virtualIPNetworkInterface: ens18
+        vmTemplate:
+          sourceNode: pve
+          templateIDWin: 104
+        machineSpec:
+        - machineType: controlPlane
+          sourceNode: pve
+          templateID: 101
+          checks:
+            skipCloudInitStatus: true
+          numCores: 2
+          numSockets: 1
+          memoryMiB: 4096
+          network:
+            networkDevices:
+            - name: net0
+              bridge: vmbr0
+              model: virtio
+              dnsServers:
+              - 192.168.1.1
+              - 1.1.1.1
+        - machineType: worker
+          sourceNode: pve
+          templateID: 101
+          checks:
+            skipCloudInitStatus: true
+          numCores: 2
+          numSockets: 1
+          memoryMiB: 4096
+          network:
+            networkDevices:
+            - name: net0
+              bridge: vmbr0
+              model: virtio
+              dnsServers:
+              - 192.168.1.1
+              - 1.1.1.1
+        - machineType: loadBalancer
+          sourceNode: pve
+          templateID: 101
+          checks:
+            skipCloudInitStatus: true
+          numCores: 2
+          numSockets: 1
+          memoryMiB: 2048
+          network:
+            networkDevices:
+            - name: net0
+              bridge: vmbr0
+              model: virtio
+              dnsServers:
+              - 192.168.1.1
+              - 1.1.1.1

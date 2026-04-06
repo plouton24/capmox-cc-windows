@@ -1,0 +1,32 @@
+- op: add
+  path: /spec/variables/-
+  value:
+    name: cloneSpec
+    required: true
+    schema:
+      openAPIV3Schema:
+        type: object
+        required:
+        - vmTemplate
+        properties:
+          sshAuthorizedKeys:
+            type: array
+            default: []
+            items:
+              type: string
+          virtualIPNetworkInterface:
+            type: string
+            default: ""
+          vmTemplate:
+            type: object
+            required:
+            - sourceNode
+            - templateID
+            - templateIDWin
+            properties:
+              sourceNode:
+                type: string
+              templateID:
+                type: integer
+              templateIDWin:
+                type: integer

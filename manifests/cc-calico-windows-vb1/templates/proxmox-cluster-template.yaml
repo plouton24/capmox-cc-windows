@@ -1,0 +1,21 @@
+apiVersion: infrastructure.cluster.x-k8s.io/v1alpha1
+kind: ProxmoxClusterTemplate
+metadata:
+  name: capmox-clusterclass-capmox-v1alpha1-cluster-template
+spec:
+  template:
+    spec:
+      schedulerHints:
+        memoryAdjustment: 0
+      controlPlaneEndpoint:
+        host: 10.10.10.9
+        port: 6443
+      dnsServers:
+      - 8.8.8.8
+      - 1.1.1.1
+      cloneSpec:
+        sshAuthorizedKeys: []
+        virtualIPNetworkInterface: ""
+        machineSpec:
+          controlPlane:
+            sourceNode: pve1

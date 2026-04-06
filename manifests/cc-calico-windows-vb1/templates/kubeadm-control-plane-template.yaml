@@ -1,0 +1,23 @@
+apiVersion: controlplane.cluster.x-k8s.io/v1beta1
+kind: KubeadmControlPlaneTemplate
+metadata:
+  name: capmox-clusterclass-capi-v1beta1-control-plane-template
+spec:
+  template:
+    spec:
+      kubeadmConfigSpec:
+        files:
+        - path: /dev/null
+          owner: root:root
+          content: |
+            Placeholder file entry so the files array is present before patches append to it.
+        initConfiguration:
+          nodeRegistration:
+            kubeletExtraArgs:
+              provider-id: "proxmox://'{{ ds.meta_data.instance_id }}'"
+              cloud-provider: external
+        joinConfiguration:
+          nodeRegistration:
+            kubeletExtraArgs:
+              provider-id: "proxmox://'{{ ds.meta_data.instance_id }}'"
+              cloud-provider: external

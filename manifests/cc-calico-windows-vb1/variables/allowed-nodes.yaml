@@ -1,0 +1,11 @@
+- op: add
+  path: /spec/variables/-
+  value:
+    name: allowedNodes
+    required: false
+    schema:
+      openAPIV3Schema:
+        type: array
+        default: []
+        items:
+          type: string

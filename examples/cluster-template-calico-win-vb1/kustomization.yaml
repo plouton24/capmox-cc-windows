@@ -1,0 +1,9 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: default
+resources:
+  - ../../manifests/cc-calico-windows-vb1
+  - helmchartproxy-calico.yaml
+  - calico-windows
+  - ip-pool.yaml
+  - cluster.yaml

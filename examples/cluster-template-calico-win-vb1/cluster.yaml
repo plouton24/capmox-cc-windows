@@ -1,0 +1,47 @@
+apiVersion: cluster.x-k8s.io/v1beta1
+kind: Cluster
+metadata:
+  name: calico-win-test
+  namespace: default
+  labels:
+    capmox.cluster.x-k8s.io/cni: calico
+spec:
+  clusterNetwork:
+    pods:
+      cidrBlocks:
+      - 172.17.0.0/16
+    services:
+      cidrBlocks:
+      - 10.97.0.0/12
+    serviceDomain: cluster.local
+  topology:
+    class: capmox-clusterclass-calico-windows-vb1
+    version: v1.30.0
+    controlPlane:
+      replicas: 1
+    workers:
+      machineDeployments:
+      - class: proxmox-worker
+        name: worker
+        replicas: 1
+      - class: proxmox-worker-win
+        name: windows-worker
+        replicas: 1
+    variables:
+    - name: controlPlaneEndpoint
+      value:
+        host: 192.168.1.53
+        port: 6443
+    - name: dnsServers
+      value:
+      - 192.168.1.1
+      - 1.1.1.1
+    - name: cloneSpec
+      value:
+        sshAuthorizedKeys: []
+        # Template 101 is expected to expose its primary NIC as ens18.
+        virtualIPNetworkInterface: ens18
+        vmTemplate:
+          sourceNode: pve
+          templateID: 101
+          templateIDWin: 104

@@ -1,0 +1,20 @@
+- op: add
+  path: /spec/variables/-
+  value:
+    name: ipv6Config
+    required: false
+    schema:
+      openAPIV3Schema:
+        type: object
+        properties:
+          addresses:
+            type: array
+            minItems: 1
+            items:
+              type: string
+          gateway:
+            type: string
+          metric:
+            type: integer
+          prefix:
+            type: integer

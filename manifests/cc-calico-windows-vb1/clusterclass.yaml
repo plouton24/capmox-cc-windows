@@ -1,0 +1,92 @@
+apiVersion: cluster.x-k8s.io/v1beta1
+kind: ClusterClass
+metadata:
+  name: capmox-clusterclass-calico-windows-vb1
+spec:
+  controlPlane:
+    namingStrategy:
+      template: "{{ .cluster.name }}-control-plane-{{ .random }}"
+    ref:
+      apiVersion: controlplane.cluster.x-k8s.io/v1beta1
+      kind: KubeadmControlPlaneTemplate
+      name: capmox-clusterclass-capi-v1beta1-control-plane-template
+    machineInfrastructure:
+      ref:
+        apiVersion: infrastructure.cluster.x-k8s.io/v1alpha1
+        kind: ProxmoxMachineTemplate
+        name: capmox-clusterclass-capmox-v1alpha1-control-plane-machine-template
+    machineHealthCheck:
+      maxUnhealthy: 100%
+      nodeStartupTimeout: 15m0s
+      unhealthyConditions:
+      - type: Ready
+        status: Unknown
+        timeout: 5m0s
+      - type: Ready
+        status: "False"
+        timeout: 5m0s
+  infrastructure:
+    ref:
+      apiVersion: infrastructure.cluster.x-k8s.io/v1alpha1
+      kind: ProxmoxClusterTemplate
+      name: capmox-clusterclass-capmox-v1alpha1-cluster-template
+  workers:
+    machineDeployments:
+    - class: proxmox-worker
+      template:
+        bootstrap:
+          ref:
+            apiVersion: bootstrap.cluster.x-k8s.io/v1beta1
+            kind: KubeadmConfigTemplate
+            name: capmox-clusterclass-capi-v1beta1-worker-bootstrap-template
+        infrastructure:
+          ref:
+            apiVersion: infrastructure.cluster.x-k8s.io/v1alpha1
+            kind: ProxmoxMachineTemplate
+            name: capmox-clusterclass-capmox-v1alpha1-worker-machine-template
+        metadata:
+          labels:
+            node-role.kubernetes.io/node: ""
+            topology.kubernetes.io/region: Datacenter
+      machineHealthCheck:
+        maxUnhealthy: 33%
+        nodeStartupTimeout: 15m0s
+        unhealthyConditions:
+        - type: Ready
+          status: Unknown
+          timeout: 5m0s
+        - type: Ready
+          status: "False"
+          timeout: 5m0s
+      namingStrategy:
+        template: "{{ .cluster.name }}-worker-{{ .random }}"
+    - class: proxmox-worker-win
+      template:
+        bootstrap:
+          ref:
+            apiVersion: bootstrap.cluster.x-k8s.io/v1beta1
+            kind: KubeadmConfigTemplate
+            name: capmox-clusterclass-capi-v1beta1-worker-bootstrap-template
+        infrastructure:
+          ref:
+            apiVersion: infrastructure.cluster.x-k8s.io/v1alpha1
+            kind: ProxmoxMachineTemplate
+            name: capmox-clusterclass-capmox-v1alpha1-worker-machine-template
+        metadata:
+          labels:
+            node-role.kubernetes.io/node: ""
+            topology.kubernetes.io/region: Datacenter
+      machineHealthCheck:
+        maxUnhealthy: 90%
+        nodeStartupTimeout: 20m0s
+        unhealthyConditions:
+        - type: Ready
+          status: Unknown
+          timeout: 5m0s
+        - type: Ready
+          status: "False"
+          timeout: 15m0s
+      namingStrategy:
+        template: "{{ .cluster.name }}-win-worker-{{ .random }}"
+  variables: []
+  patches: []

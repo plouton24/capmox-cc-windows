@@ -1,0 +1,33 @@
+- op: add
+  path: /spec/workers/machineDeployments/-
+  value:
+    class: proxmox-worker-win
+    healthCheck:
+      checks:
+        nodeStartupTimeoutSeconds: 1200
+        unhealthyNodeConditions:
+        - status: Unknown
+          timeoutSeconds: 300
+          type: Ready
+        - status: "False"
+          timeoutSeconds: 900
+          type: Ready
+      remediation:
+        triggerIf:
+          unhealthyLessThanOrEqualTo: "90%"
+    naming:
+      template: '{{ .cluster.name }}-win-worker-{{ .random }}'
+    bootstrap:
+      templateRef:
+        apiVersion: bootstrap.cluster.x-k8s.io/v1beta2
+        kind: KubeadmConfigTemplate
+        name: proxmox-clusterclass-v0.2.0-workertemplate
+    infrastructure:
+      templateRef:
+        apiVersion: infrastructure.cluster.x-k8s.io/v1alpha2
+        kind: ProxmoxMachineTemplate
+        name: proxmox-clusterclass-v0.2.1-workertemplate
+    metadata:
+      labels:
+        node-role.kubernetes.io/node: ""
+        topology.kubernetes.io/region: Datacenter

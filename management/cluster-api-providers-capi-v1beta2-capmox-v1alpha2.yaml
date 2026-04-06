@@ -1,0 +1,89 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: capi-system
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kubeadm-bootstrap-system
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kubeadm-control-plane-system
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: proxmox-infrastructure-system
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: in-cluster-ipam-system
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: helm-addon-system
+---
+apiVersion: operator.cluster.x-k8s.io/v1alpha2
+kind: CoreProvider
+metadata:
+  name: cluster-api
+  namespace: capi-system
+spec:
+  version: v1.11.3
+  manager:
+    featureGates:
+      ClusterTopology: true
+---
+apiVersion: operator.cluster.x-k8s.io/v1alpha2
+kind: BootstrapProvider
+metadata:
+  name: kubeadm
+  namespace: kubeadm-bootstrap-system
+spec:
+  version: v1.11.3
+---
+apiVersion: operator.cluster.x-k8s.io/v1alpha2
+kind: ControlPlaneProvider
+metadata:
+  name: kubeadm
+  namespace: kubeadm-control-plane-system
+spec:
+  version: v1.11.3
+  manager:
+    featureGates:
+      ClusterTopology: true
+---
+apiVersion: operator.cluster.x-k8s.io/v1alpha2
+kind: InfrastructureProvider
+metadata:
+  name: proxmox
+  namespace: proxmox-infrastructure-system
+spec:
+  version: v0.8.0-rc.0
+  configSecret:
+    name: capmox-provider-config
+    namespace: proxmox-infrastructure-system
+  manager:
+    featureGates:
+      ClusterTopology: true
+---
+apiVersion: operator.cluster.x-k8s.io/v1alpha2
+kind: IPAMProvider
+metadata:
+  name: in-cluster
+  namespace: in-cluster-ipam-system
+spec:
+  version: v1.0.3
+---
+apiVersion: operator.cluster.x-k8s.io/v1alpha2
+kind: AddonProvider
+metadata:
+  name: helm
+  namespace: helm-addon-system
+spec:
+  version: v0.5.1

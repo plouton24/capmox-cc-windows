@@ -1,0 +1,46 @@
+- op: add
+  path: /spec/patches/-
+  value:
+    name: WindowsWorkerTemplateID
+    description: "Configure Windows worker template source by template ID"
+    enabledIf: '{{ if .cloneSpec.vmTemplate.templateIDWin }}true{{ end }}'
+    definitions:
+      - selector:
+          apiVersion: infrastructure.cluster.x-k8s.io/v1alpha2
+          kind: ProxmoxMachineTemplate
+          matchResources:
+            controlPlane: false
+            machineDeploymentClass:
+              names:
+              - proxmox-worker-win
+        jsonPatches:
+          - op: remove
+            path: /spec/template/spec/templateSelector
+          - op: add
+            path: /spec/template/spec/sourceNode
+            valueFrom:
+              variable: cloneSpec.vmTemplate.sourceNode
+          - op: add
+            path: /spec/template/spec/templateID
+            valueFrom:
+              variable: cloneSpec.vmTemplate.templateIDWin
+- op: add
+  path: /spec/patches/-
+  value:
+    name: WindowsWorkerTemplateSelector
+    description: "Configure Windows worker template source by selector"
+    enabledIf: '{{ if .cloneSpec.vmTemplate.templateSelectorWin }}true{{ end }}'
+    definitions:
+      - selector:
+          apiVersion: infrastructure.cluster.x-k8s.io/v1alpha2
+          kind: ProxmoxMachineTemplate
+          matchResources:
+            controlPlane: false
+            machineDeploymentClass:
+              names:
+              - proxmox-worker-win
+        jsonPatches:
+          - op: replace
+            path: /spec/template/spec/templateSelector
+            valueFrom:
+              variable: cloneSpec.vmTemplate.templateSelectorWin

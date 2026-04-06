@@ -1,0 +1,36 @@
+- op: add
+  path: /spec/patches/-
+  value:
+    name: WindowsWorkerInfrastructure
+    description: "Configure Windows worker machine sizing, guest checks, and networking"
+    definitions:
+      - selector:
+          apiVersion: infrastructure.cluster.x-k8s.io/v1alpha2
+          kind: ProxmoxMachineTemplate
+          matchResources:
+            controlPlane: false
+            machineDeploymentClass:
+              names:
+              - proxmox-worker-win
+        jsonPatches:
+          - op: add
+            path: /spec/template/spec/checks
+            value:
+              skipQemuGuestAgent: false
+              skipCloudInitStatus: true
+          - op: add
+            path: /spec/template/spec/numSockets
+            valueFrom:
+              variable: cloneSpec.machineSpec[1].numSockets
+          - op: add
+            path: /spec/template/spec/numCores
+            valueFrom:
+              variable: cloneSpec.machineSpec[1].numCores
+          - op: add
+            path: /spec/template/spec/memoryMiB
+            valueFrom:
+              variable: cloneSpec.machineSpec[1].memoryMiB
+          - op: replace
+            path: /spec/template/spec/network
+            valueFrom:
+              variable: cloneSpec.machineSpec[1].network

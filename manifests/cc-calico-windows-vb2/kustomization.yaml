@@ -1,0 +1,36 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: default
+resources:
+  - templates/helmchartproxy-calico.yaml
+  - templates/calico-windows
+  - capmox_win.yaml
+patches:
+  - path: patches/ClusterClass/WindowsWorkerClass.yaml
+    target:
+      kind: ClusterClass
+      name: proxmox-clusterclass-calico-v0.2.1
+  - path: patches/ControlPlane/BootstrapKubeVip.yaml
+    target:
+      kind: ClusterClass
+      name: proxmox-clusterclass-calico-v0.2.1
+  - path: patches/ControlPlane/KubeProxyIPVS.yaml
+    target:
+      kind: ClusterClass
+      name: proxmox-clusterclass-calico-v0.2.1
+  - path: patches/KubeadmControlPlaneTemplate/KubeVipPrepare.yaml
+    target:
+      kind: KubeadmControlPlaneTemplate
+      name: proxmox-clusterclass-v0.2.0-control-plane
+  - path: patches/WindowsWorker/Bootstrap.yaml
+    target:
+      kind: ClusterClass
+      name: proxmox-clusterclass-calico-v0.2.1
+  - path: patches/WindowsWorker/Infrastructure.yaml
+    target:
+      kind: ClusterClass
+      name: proxmox-clusterclass-calico-v0.2.1
+  - path: patches/WindowsWorker/TemplateSource.yaml
+    target:
+      kind: ClusterClass
+      name: proxmox-clusterclass-calico-v0.2.1
